@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeAI — Build Your Resume with AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #c8f04a;
+    --accent2: #4af0c8;
+    --text: #f0f0f0;
+    --muted: #888;
+    --white: #fff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(13,13,13,0.95);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--white);
+  }
+  .logo span { color: var(--accent); }
+
+  .badge {
+    background: var(--accent);
+    color: #000;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 80px 24px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(200,240,74,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 7vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 480px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  /* MAIN LAYOUT */
+  .app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; }
+  }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    color: #000;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+
+  .field-group { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    transition: border 0.2s, box-shadow 0.2s;
+    outline: none;
+    resize: vertical;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,240,74,0.1);
+  }
+
+  textarea { min-height: 80px; }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* GENERATE BUTTON */
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: transform 0.15s, box-shadow 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .generate-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(200,240,74,0.3);
+  }
+
+  .generate-btn:active { transform: scale(0.98); }
+
+  .generate-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* PREVIEW CARD */
+  .preview-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    animation: fadeUp 0.6s ease 0.15s both;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+    margin-right: 6px;
+  }
+  .status-dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* RESUME OUTPUT */
+  .resume-output {
+    background: #fff;
+    color: #111;
+    border-radius: 12px;
+    padding: 28px;
+    flex: 1;
+    min-height: 300px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .resume-output.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    color: #bbb;
+  }
+
+  .empty-icon {
+    font-size: 2.5rem;
+    opacity: 0.3;
+  }
+
+  /* RESUME CONTENT STYLES */
+  .resume-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #111;
+    margin-bottom: 2px;
+  }
+
+  .resume-title {
+    font-size: 0.9rem;
+    color: #555;
+    margin-bottom: 8px;
+  }
+
+  .resume-contact {
+    font-size: 0.78rem;
+    color: #666;
+    border-bottom: 2px solid #111;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .resume-section-head {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #111;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 4px;
+    margin: 14px 0 8px;
+  }
+
+  .resume-body {
+    font-size: 0.85rem;
+    color: #333;
+    white-space: pre-wrap;
+  }
+
+  /* LOADING */
+  .loading-bar {
+    position: absolute;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    animation: loadBar 1.5s ease-in-out infinite;
+    border-radius: 2px;
+  }
+
+  @keyframes loadBar {
+    0% { width: 0%; left: 0; }
+    50% { width: 70%; left: 15%; }
+    100% { width: 0%; left: 100%; }
+  }
+
+  /* DOWNLOAD BTN */
+  .download-btn {
+    margin-top: 16px;
+    padding: 12px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .download-btn:hover {
+    background: var(--accent);
+    color: #000;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* TIPS */
+  .tips {
+    max-width: 1100px;
+    margin: 0 auto 60px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .tips { grid-template-columns: 1fr; }
+  }
+
+  .tip-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .tip-card:nth-child(2) { animation-delay: 0.1s; }
+  .tip-card:nth-child(3) { animation-delay: 0.2s; }
+
+  .tip-icon { font-size: 1.5rem; margin-bottom: 8px; }
+  .tip-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+  .tip-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Resume<span>AI</span></div>
+  <div class="badge">✦ AI Powered</div>
+</header>
+
+<div class="hero">
+  <h1>Build Your Resume<br>with <em>AI Magic</em></h1>
+  <p>Fill in your details. Let AI craft a professional summary. Download and impress.</p>
+</div>
+
+<div class="app">
+  <!-- FORM -->
+  <div class="form-card">
+    <div class="section-title">
+      <div class="icon">✎</div>
+      Your Details
+    </div>
+
+    <div class="field-group">
+      <label>Full Name *</label>
+      <input type="text" id="name" placeholder="e.g. Rahul Sharma" />
+    </div>
+
+    <div class="row-2">
+      <div class="field-group">
+        <label>Job Title *</label>
+        <input type="text" id="title" placeholder="e.g. Software Engineer" />
+      </div>
+      <div class="field-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="you@email.com" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field-group">
+        <label>Phone</label>
+        <input type="text" id="phone" placeholder="+91 98765 43210" />
+      </div>
+      <div class="field-group">
+        <label>Location</label>
+        <input type="text" id="location" placeholder="Mumbai, India" />
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-group">
+      <label>Skills (comma separated) *</label>
+      <input type="text" id="skills" placeholder="e.g. Python, React, SQL, Leadership" />
+    </div>
+
+    <div class="field-group">
+      <label>Work Experience</label>
+      <textarea id="experience" placeholder="e.g. 2 years at TCS as Backend Developer. Built REST APIs, managed databases..."></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>Education</label>
+      <input type="text" id="education" placeholder="e.g. B.Tech Computer Science, Mumbai University 2022" />
+    </div>
+
+    <div class="field-group">
+      <label>Achievements / Extra</label>
+      <textarea id="achievements" placeholder="e.g. Won hackathon, Open source contributor, Published article..." style="min-height:60px"></textarea>
+    </div>
+
+    <button class="generate-btn" id="generateBtn" onclick="generateResume()">
+      ✦ Generate Resume with AI
+    </button>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-card">
+    <div class="preview-header">
+      <div class="section-title" style="margin-bottom:0">
+        <div class="icon">◈</div>
+        Live Preview
+      </div>
+      <span style="font-size:0.8rem; color:var(--muted)">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Waiting...</span>
+      </span>
+    </div>
+
+    <div class="resume-output empty" id="resumeOutput">
+      <div class="empty-icon">📄</div>
+      <p style="font-size:0.85rem">Your resume will appear here</p>
+    </div>
+
+    <button class="download-btn" id="downloadBtn" onclick="downloadResume()">
+      ⬇ Download / Print as PDF
+    </button>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="tips">
+  <div class="tip-card">
+    <div class="tip-icon">⚡</div>
+    <h3>AI-Powered Summary</h3>
+    <p>Our AI writes a professional bio tailored to your skills and experience automatically.</p>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🎨</div>
+    <h3>Clean Design</h3>
+    <p>Recruiter-friendly format that's simple, readable, and ready to print.</p>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">📥</div>
+    <h3>PDF Export</h3>
+    <p>Use your browser's Print → Save as PDF to download your finished resume.</p>
+  </div>
+</div>
+
+<script>
+async function generateResume() {
+  const name = document.getElementById('name').value.trim();
+  const title = document.getElementById('title').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const location = document.getElementById('location').value.trim();
+  const skills = document.getElementById('skills').value.trim();
+  const experience = document.getElementById('experience').value.trim();
+  const education = document.getElementById('education').value.trim();
+  const achievements = document.getElementById('achievements').value.trim();
+
+  if (!name || !title || !skills) {
+    alert('Please fill in Name, Job Title, and Skills at minimum.');
+    return;
+  }
+
+  const btn = document.getElementById('generateBtn');
+  const output = document.getElementById('resumeOutput');
+  const dot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+  dot.classList.add('active');
+  statusText.textContent = 'AI is writing...';
+
+  output.className = 'resume-output';
+  output.innerHTML = '<div class="loading-bar"></div><p style="color:#999;text-align:center;margin-top:40px;font-size:0.85rem">Crafting your resume...</p>';
+
+  const prompt = `You are a professional resume writer. Generate a clean resume summary and sections for:
+
+Name: ${name}
+Job Title: ${title}
+Email: ${email || 'Not provided'}
+Phone: ${phone || 'Not provided'}
+Location: ${location || 'Not provided'}
+Skills: ${skills}
+Experience: ${experience || 'Fresher / Not provided'}
+Education: ${education || 'Not provided'}
+Achievements: ${achievements || 'None'}
+
+Return ONLY a JSON object (no markdown, no backticks) with these exact keys:
+{
+  "summary": "3-4 sentence professional summary",
+  "skills_formatted": "bullet list as plain text with • symbol",
+  "experience_formatted": "formatted work experience as plain text",
+  "education_formatted": "formatted education line",
+  "achievements_formatted": "formatted achievements or empty string"
+}`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const raw = data.content.map(i => i.text || '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    renderResume({ name, title, email, phone, location, skills, ...parsed });
+
+    dot.classList.remove('active');
+    dot.style.background = '#4af0c8';
+    statusText.textContent = 'Resume ready!';
+    document.getElementById('downloadBtn').style.display = 'block';
+
+  } catch (err) {
+    output.innerHTML = '<p style="color:red;text-align:center;padding:20px;">Something went wrong. Please try again.</p>';
+    dot.classList.remove('active');
+    statusText.textContent = 'Error';
+    console.error(err);
+  }
+
+  btn.disabled = false;
+  btn.textContent = '✦ Regenerate Resume';
+}
+
+function renderResume(data) {
+  const output = document.getElementById('resumeOutput');
+  output.className = 'resume-output';
+
+  const contact = [data.email, data.phone, data.location].filter(Boolean).join(' · ');
+
+  output.innerHTML = `
+    <div class="resume-name">${data.name}</div>
+    <div class="resume-title">${data.title}</div>
+    <div class="resume-contact">${contact}</div>
+
+    <div class="resume-section-head">Professional Summary</div>
+    <div class="resume-body">${data.summary}</div>
+
+    <div class="resume-section-head">Skills</div>
+    <div class="resume-body">${data.skills_formatted}</div>
+
+    ${data.experience_formatted ? `
+    <div class="resume-section-head">Experience</div>
+    <div class="resume-body">${data.experience_formatted}</div>
+    ` : ''}
+
+    ${data.education_formatted ? `
+    <div class="resume-section-head">Education</div>
+    <div class="resume-body">${data.education_formatted}</div>
+    ` : ''}
+
+    ${data.achievements_formatted ? `
+    <div class="resume-section-head">Achievements</div>
+    <div class="resume-body">${data.achievements_formatted}</div>
+    ` : ''}
+  `;
+}
+
+function downloadResume() {
+  window.print();
+}
+</script>
+
+<style media="print">
+  header, .hero, .app > .form-card, .tips, .download-btn, .preview-header { display: none !important; }
+  body { background: white; }
+  .app { display: block; }
+  .preview-card {
+    border: none;
+    padding: 0;
+    background: white;
+  }
+  .resume-output {
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+  }
+</style>
+
+</body>
+</html>
